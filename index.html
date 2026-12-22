@@ -141,6 +141,11 @@ footer{margin-top:90px;border-top:1px solid var(--line);padding-top:20px;display
 .sembtn{margin-top:14px;font:600 .8rem Inter,sans-serif;letter-spacing:.06em;color:var(--pale);background:#0d0903;border:1px solid #ffb02e66;border-radius:99px;padding:8px 16px;cursor:pointer}
 .sembtn:hover{border-color:var(--gold);box-shadow:0 0 18px #ffb02e55}
 .year.done .sembtn{border-color:#3ddc8488}
+.chip.done{background:#3ddc8422;border-color:#3ddc84aa;color:#b9ffd6}
+.chip.done:before{content:'✓ ';color:var(--ok);font-weight:700}
+body.owner .chip{cursor:pointer}
+body.owner .chip:hover{border-color:var(--gold);box-shadow:0 0 12px #ffb02e44}
+.year .st.prog{color:var(--gold)}
 </style></head><body><div id="flash"></div>
 <canvas id="bg"></canvas><canvas id="burst"></canvas>
 <main>
@@ -264,13 +269,22 @@ function updateCoreLabel(){const p=data.proj[selected];if(!p)return;
 function selectCore(id,withBurst=true){if(!data.proj[id])return;selected=id;updateCoreLabel();
  if(withBurst)startMorph()}
 function renderRoad(){
- const done=data.roadDone||{};let count=0;
+ const done=data.roadDone||{},tasks=data.roadTasks||{};let count=0;
+ document.body.classList.toggle('owner',!!owner);
  document.querySelectorAll('.years .year').forEach((card,i)=>{
   const sem=i+1,isDone=!!done[sem];if(isDone)count++;
   card.classList.toggle('done',isDone);
+  const chips=[...card.querySelectorAll('.chip')];
+  const doneSet=new Set(tasks[sem]||[]);
+  chips.forEach((chip,j)=>{chip.classList.toggle('done',doneSet.has(j));
+   chip.dataset.chip=sem+':'+j;
+   chip.title=owner?'Click to mark '+(doneSet.has(j)?'not done':'done'):''});
+  const someDone=doneSet.size>0,allDone=chips.length&&doneSet.size>=chips.length;
   const st=card.querySelector('.st');
   if(st){if(!st.dataset.orig)st.dataset.orig=st.textContent;
-   st.textContent=isDone?'✓ Completed':st.dataset.orig}
+   st.classList.toggle('prog',!isDone&&!allDone&&someDone);
+   st.textContent=(isDone||allDone)?'✓ Completed':
+    someDone?'● In Progress ('+doneSet.size+'/'+chips.length+' tasks)':st.dataset.orig}
   let btn=card.querySelector('.sembtn');
   if(owner){if(!btn){btn=document.createElement('button');btn.className='sembtn';card.appendChild(btn)}
    btn.dataset.semToggle=sem;btn.textContent=isDone?'↩ Mark Incomplete':'✓ Mark Complete'}
@@ -340,6 +354,13 @@ document.addEventListener('click',async e=>{
      say(error?'Create failed: '+error.message:'Account created. Now login.');return}
    const{error}=await sb.auth.signInWithPassword({email,password});
    if(error)say('Login failed: '+error.message);else{$('#loginbox').hidden=true;say('Welcome back, sir.')}return}
+ const chipBtn=e.target.closest('[data-chip]');
+ if(chipBtn&&owner){const[sem,idx]=chipBtn.dataset.chip.split(':').map(Number);
+  data.roadTasks=data.roadTasks||{};
+  const arr=new Set(data.roadTasks[sem]||[]);
+  if(arr.has(idx))arr.delete(idx);else{arr.add(idx);
+   const r=chipBtn.getBoundingClientRect();burst(r.left+r.width/2,r.top,40)}
+  data.roadTasks[sem]=[...arr];save();renderRoad();return}
  const semBtn=e.target.closest('[data-sem-toggle]');
  if(semBtn&&owner){data.roadDone=data.roadDone||{};
   const sem=semBtn.dataset.semToggle;
