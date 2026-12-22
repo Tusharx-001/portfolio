@@ -397,7 +397,7 @@ const SHAPES3=[
  return[cx+(s[0]+(s[2]-s[0])*u)*.42,cy+(s[1]+(s[3]-s[1])*u)*.42,(hash3(i,5)-.5)*.08]}];
 const TILT3=[.45,.3,.2,.12];
 function view3(k,t,R,p){
- const a=Math.sin(t*.00045)*.5+mouseX*1.1,b=TILT3[k]+mouseY*.7;
+ const a=Math.sin(t*.00045)*.5+mouseX*.6+userRotY,b=TILT3[k]+mouseY*.4+userRotX;
  const[x,y,z]=p,X=x*Math.cos(a)-z*Math.sin(a),Z=x*Math.sin(a)+z*Math.cos(a);
  const Y=y*Math.cos(b)-Z*Math.sin(b),d=2.8/(2.8+y*Math.sin(b)+Z*Math.cos(b));
  return[X*d*R,Y*d*R,d]}
@@ -416,7 +416,7 @@ t=>{const ox=Math.sin(t*.0016)*.36,oy=Math.cos(t*.0023)*.24,cx=-.18+ox,cy=-.18+o
   [[cx+.38,cy+.5,0],[cx+1.02,cy+1.14,0]],[[cx+.5,cy+.38,0],[cx+1.14,cy+1.02,0]],
   [[cx-.62,cy,0],[cx+.62,cy,0]],[[cx,cy-.62,0],[cx,cy+.62,0]]]
   .concat(SEG3.map(([a,b,c,d])=>[[cx+a*.42,cy+b*.42,0],[cx+c*.42,cy+d*.42,0]]))}];
-let ptr3=null;
+let ptr3=null,userRotY=0,userRotX=0,rotVelY=0,rotVelX=0,dragRot=null;
 function bend3(a,b){if(!ptr3)return[a,b];const dx=a-ptr3.x,dy=b-ptr3.y,d=Math.hypot(dx,dy)||1,f=Math.pow(Math.max(0,1-d/120),2)*75;return[a+dx/d*f,b+dy/d*f]}
 function holoFrame(ctx,cx,cy,R,k,t,alpha){
  ctx.save();ctx.translate(cx,cy);
@@ -434,7 +434,7 @@ function holoFrame(ctx,cx,cy,R,k,t,alpha){
  const sy=Math.sin(t*.0014)*R*1.1;
  ctx.globalAlpha=alpha*.45;ctx.fillStyle=`rgb(${HOLO.h})`;ctx.fillRect(-R*1.2,sy,R*2.4,1);
  ctx.globalAlpha=alpha*.8;ctx.font='11px Orbitron,Inter,sans-serif';
- ctx.fillText('TOUCH TO DISTORT',R*.55,R*1.08);
+ ctx.fillText('RIGHT-DRAG TO ROTATE',R*.42,R*1.08);
  ctx.restore();return sy}
 function drawKind(ctx,w,h,t,kind,big){
  const k=KIND3[kind]??0,cx=w/2,cy=h/2,R=Math.min(w,h)*(big?.34:.36);
@@ -457,6 +457,9 @@ let curKind3=0;
 function startMorph(){if(reduced)return;morph={phase:'gather',start:performance.now(),burstDone:false}}
 function drawCoreMorph(ctx,w,h,t){
  const cx=w/2,cy=h*.47,R=Math.min(w,h)*.36,el=t-morph.start;
+ if(!dragRot&&(Math.abs(rotVelY)>.0004||Math.abs(rotVelX)>.0004)){
+  userRotY+=rotVelY;userRotX=Math.max(-1.2,Math.min(1.2,userRotX+rotVelX));
+  rotVelY*=.94;rotVelX*=.94}
  if(morph.phase==='gather'&&el>900){morph={phase:'hold',start:t,burstDone:false}}
  else if(morph.phase==='hold'&&el>250){
   morph={phase:'blast',start:t,burstDone:false};
@@ -502,7 +505,13 @@ function drawCoreMorph(ctx,w,h,t){
  ctx.globalCompositeOperation='source-over'}
 core.addEventListener('pointermove',e=>{const r=core.getBoundingClientRect();
  ptr3={x:e.clientX-r.left-r.width/2,y:e.clientY-r.top-r.height*.47}});
-core.addEventListener('pointerleave',()=>ptr3=null);
+core.addEventListener('pointerleave',()=>{ptr3=null;dragRot=null});
+core.addEventListener('contextmenu',e=>e.preventDefault());
+core.addEventListener('pointerdown',e=>{if(e.button===2){dragRot={x:e.clientX,y:e.clientY};rotVelY=rotVelX=0;core.setPointerCapture(e.pointerId)}});
+core.addEventListener('pointermove',e=>{if(dragRot){const dx=e.clientX-dragRot.x,dy=e.clientY-dragRot.y;
+ dragRot={x:e.clientX,y:e.clientY};userRotY+=dx*.012;userRotX=Math.max(-1.2,Math.min(1.2,userRotX+dy*.01));
+ rotVelY=dx*.012;rotVelX=dy*.01}});
+core.addEventListener('pointerup',()=>dragRot=null);
 const toneBtn=$('#tone');
 if(toneBtn)toneBtn.onclick=()=>{const blue=HOLO.m[0]==='2';
  HOLO=blue?{m:'40,200,255',h:'215,250,255'}:{m:'255,164,31',h:'255,241,201'};
