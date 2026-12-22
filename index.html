@@ -59,6 +59,10 @@ h1 span.ch{display:inline-block;animation:drop .7s both cubic-bezier(.2,1.5,.4,1
 .hl3{bottom:17%;right:0}.hl3:before{right:calc(100% + 10px);transform:scaleX(-1)}
 .sync{position:absolute;left:2%;bottom:9%;font-family:Orbitron;color:var(--mut);font-size:.66rem;letter-spacing:.3em}
 .sync b{display:block;color:var(--pale);font-size:1.25rem;letter-spacing:.08em;margin-top:2px}
+.coresel{position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:100%;z-index:3}
+.coresel button{font:600 .78rem Inter,sans-serif;letter-spacing:.08em;color:var(--mut);background:#0d0903d9;border:1px solid var(--line);border-radius:99px;padding:7px 15px;cursor:pointer;transition:.25s;backdrop-filter:blur(8px)}
+.coresel button:hover{color:var(--pale);border-color:var(--gold);transform:translateY(-2px)}
+.coresel button.active{color:#1a0e00;background:linear-gradient(92deg,var(--gold),var(--gold2));border-color:var(--gold);box-shadow:0 0 24px #ffb02e77}
 #loginbox{max-width:430px;margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 #st{color:var(--ok);min-height:1.4em;margin:10px 0 0}
 input,textarea{width:100%;font:inherit;color:var(--ink);background:#0a0601;border:1px solid #ffb02e55;border-radius:8px;padding:9px 11px;margin:5px 0}
@@ -156,10 +160,11 @@ footer{margin-top:90px;border-top:1px solid var(--line);padding-top:20px;display
  <div class="corewrap" aria-hidden="true">
   <div class="ring c"></div><div class="ring a"></div><div class="ring b"></div>
   <canvas id="core"></canvas>
-  <div class="hudlab hl1">Nova Core</div>
+  <div class="hudlab hl1" id="corelabel">Nova Core</div>
   <div class="hudlab hl2">System Online</div>
-  <div class="hudlab hl3">Phase A<small>Self-learning loop</small></div>
+  <div class="hudlab hl3" id="corestatus">Phase A<small>Self-learning loop</small></div>
   <div class="sync">Core Sync<b id="syncpct">98.7%</b></div>
+  <div class="coresel" id="coresel" role="tablist" aria-label="Select project animation"></div>
  </div>
 </header>
 
@@ -234,10 +239,18 @@ const RENAMES={nova:['Nova, my AI agent'],notes:['Lecture video to notes'],rag:[
 function applyRenames(){for(const[id,olds]of Object.entries(RENAMES)){const p=data.proj[id],d=DEFAULTS.proj[id];if(!p||!d)continue;
  if(olds.includes(p.title)){p.title=d.title;p.full=d.full;p.desc=d.desc}
  if(!p.full)p.full=d.full}}
-let data=JSON.parse(JSON.stringify(DEFAULTS)),owner=false,editing=false,open=null,lastName;
+let data=JSON.parse(JSON.stringify(DEFAULTS)),owner=false,editing=false,open=null,lastName,selected='nova';
 const pct=p=>p.cps&&p.cps.length?Math.round(p.cps.filter(c=>c.done).length*100/p.cps.length):0;
 const statusOf=(id,p)=>pct(p)===100?['Completed','live']:(pct(p)>0||id==='nova')?['In Progress','live']:['Planned',''];
 const say=t=>$('#st').textContent=t;
+function updateCoreLabel(){const p=data.proj[selected];if(!p)return;
+ const lab=$('#corelabel'),st=$('#corestatus');if(lab)lab.textContent=p.title+' Core';
+ if(st){const[label]=statusOf(selected,p);
+  st.innerHTML=selected==='nova'?'Phase A<small>Self-learning loop</small>':esc(label)+'<small>'+esc(p.full||'')+'</small>'}
+ document.querySelectorAll('[data-core]').forEach(b=>{const on=b.dataset.core===selected;
+  b.classList.toggle('active',on);b.setAttribute('aria-selected',on)})}
+function selectCore(id,withBurst=true){if(!data.proj[id])return;selected=id;updateCoreLabel();
+ if(withBurst){const r=core.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,90)}}
 function render(){
  const me=data.me;
  if(lastName!==me.name){lastName=me.name;const parts=me.name.trim().split(/\s+/);const first=parts[0]||'',rest=parts.slice(1).join(' ');
@@ -254,6 +267,9 @@ function render(){
    <div class="body"><h3>${esc(p.title)}</h3><div class="full">${esc(p.full||'')}</div><p>${esc(p.desc)}</p>
    <div class="bar"><b style="width:${pct(p)}%"></b></div>
    <div class="prow"><span>${esc(p.tech)}</span><b>${pct(p)}%</b></div></div></button>`}).join('');
+ $('#coresel').innerHTML=Object.entries(data.proj).filter(([,p])=>!p.hidden).sort((a,b)=>a[1].order-b[1].order)
+  .map(([id,p])=>`<button data-core="${esc(id)}" class="${id===selected?'active':''}" role="tab" aria-selected="${id===selected}">${esc(p.title)}</button>`).join('');
+ updateCoreLabel();
  $('#addp').innerHTML=editing?'<button class="btn" data-a="newp">+ Add Project</button>':'';
  $('#up').innerHTML=editing?'<input id="ct" placeholder="Course name"><input id="ci" placeholder="Issued by, and date"><input id="cf" type="file" accept="image/*,application/pdf" aria-label="Certificate file"><button class="btn" data-a="upload">Upload Certificate</button>':'';
  $('#cg').innerHTML=Object.entries(data.certs).map(([id,c])=>{
@@ -281,8 +297,10 @@ const saveP=()=>{save();render()};
 const show=()=>{panel();$('#ov').style.display='grid';const r=$('#pn').getBoundingClientRect();burst(r.left+r.width/2,Math.min(r.top+120,innerHeight/2),70)};
 function shut(){$('#ov').style.display='none';open=null;render()}
 document.addEventListener('click',async e=>{
+ const coreBtn=e.target.closest('[data-core]');
+ if(coreBtn){selectCore(coreBtn.dataset.core);return}
  const card=e.target.closest('[data-p]');
- if(card){const r=card.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,110);open=card.dataset.p;setTimeout(show,380);return}
+ if(card){const r=card.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,110);selectCore(card.dataset.p,false);open=card.dataset.p;setTimeout(show,380);return}
  if(e.target.id==='ov')return shut();
  if(e.target.id==='edit'){editing=!editing;render();return}
  if(e.target.id==='login'){
@@ -394,7 +412,7 @@ function drawKind(ctx,w,h,t,kind,big){
  if(kind==='notes')drawWave(ctx,w,h,t);
  else if(kind==='rag')drawNet(ctx,w,h,t);
  else if(kind==='code')drawCode(ctx,w,h,t);
- else drawSphere(ctx,w,h,t,big?.4:.42)}
+ else drawSphere(ctx,w,h,t,big?.375:.42)}
 function visible(el){const r=el.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight}
 function frame(t){
  bctx.clearRect(0,0,innerWidth,innerHeight);
@@ -402,7 +420,7 @@ function frame(t){
   bctx.beginPath();bctx.arc(p.x*innerWidth,p.y*innerHeight,p.r,0,6.283);
   bctx.fillStyle='rgba(255,190,90,.55)';bctx.shadowBlur=8;bctx.shadowColor='#ffb02e';bctx.fill()}
  bctx.shadowBlur=0;
- if(visible(core)){if(!core._w)fit(core);cctx.clearRect(0,0,core._w,core._h);drawSphere(cctx,core._w,core._h,t,.375)}
+ if(visible(core)){if(!core._w)fit(core);cctx.clearRect(0,0,core._w,core._h);drawKind(cctx,core._w,core._h,t,(data.proj[selected]||{}).kind||'wave',true)}
  document.querySelectorAll('.thumbcv').forEach(cv=>{if(!visible(cv))return;if(!cv._w)fit(cv);
   const ctx=cv.getContext('2d');ctx.clearRect(0,0,cv._w,cv._h);drawKind(ctx,cv._w,cv._h,t,cv.dataset.kind,false)});
  const pc=$('#panelCanvas');
