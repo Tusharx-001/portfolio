@@ -57,7 +57,7 @@ footer{color:var(--mut);margin-top:60px;border-top:1px solid #38e1ff33;padding-t
 </style></head><body><main>
 <header><div><div class="tag">System Online · Portfolio v2</div><h1 id="name"></h1><p id="about"></p>
 <button class="btn" id="edit" hidden></button><button class="btn" id="login">Owner Login</button>
-<div id="pf"></div><p id="st" role="status"></p></div>
+<div id="pf"></div><div id="loginbox" hidden><input id="lu" placeholder="Username (your email)" autocomplete="username"><input id="lp" type="password" placeholder="Password" autocomplete="current-password"><button class="btn" id="dologin">Login</button><button class="btn" id="dosignup">First Time? Create Password</button></div><p id="st" role="status"></p></div>
 <div class="reactor" aria-hidden="true"><div class="r1"></div><div class="r2"></div><div class="r3"></div><div class="core"></div></div></header>
 <h2>Projects</h2><div class="grid" id="pg"></div><p id="addp"></p>
 <h2>Certificates</h2><div id="up"></div><div class="grid" id="cg"></div>
@@ -104,8 +104,15 @@ document.addEventListener('click',async e=>{
  if(e.target.id==='login'){
    if(!sb)return say('Backend not connected yet.');
    if(owner){await sb.auth.signOut();owner=false;editing=false;render();say('Logged out.');return}
-   const{error}=await sb.auth.signInWithOtp({email:OWNER_EMAIL,options:{emailRedirectTo:location.href}});
-   say(error?'Login failed: '+error.message:'Magic link sent to your email. Open it to login.');return}
+   const box=$('#loginbox');box.hidden=!box.hidden;if(!box.hidden)$('#lu').value=OWNER_EMAIL;return}
+ if(e.target.id==='dologin'||e.target.id==='dosignup'){
+   const email=$('#lu').value.trim(),password=$('#lp').value;
+   if(!email||!password)return say('Username and password both needed.');
+   if(e.target.id==='dosignup'){
+     const{error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.href}});
+     say(error?'Create failed: '+error.message:'Account created. Check email to confirm, then login.');return}
+   const{error}=await sb.auth.signInWithPassword({email,password});
+   if(error)say('Login failed: '+error.message);else{$('#loginbox').hidden=true;say('Welcome back, sir.')}return}
  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  if(a==='close')shut();
  if(a==='addc'&&$('#nc').value.trim()){data.proj[open].cps.push({t:$('#nc').value.trim(),done:false,brief:''});saveP();panel()}
