@@ -135,6 +135,12 @@ footer{margin-top:90px;border-top:1px solid var(--line);padding-top:20px;display
 .tonebtn{position:absolute;left:50%;bottom:-66px;transform:translateX(-50%);font:600 .72rem Inter,sans-serif;letter-spacing:.14em;color:var(--mut);background:#0d0903d9;border:1px solid var(--line);border-radius:99px;padding:6px 14px;cursor:pointer;z-index:3}
 .tonebtn:hover{color:var(--pale);border-color:var(--gold)}
 #flash{position:fixed;inset:0;pointer-events:none;z-index:60;opacity:0;background:radial-gradient(circle,#fff3cf,#ff8a0055 40%,transparent 70%)}
+.year.done{border-color:#3ddc84aa;box-shadow:0 0 26px #3ddc8433}
+.year.done .st{color:var(--ok)}
+.year.done:before{background:radial-gradient(circle,#eafff2,var(--ok) 60%,transparent);box-shadow:0 0 22px var(--ok)}
+.sembtn{margin-top:14px;font:600 .8rem Inter,sans-serif;letter-spacing:.06em;color:var(--pale);background:#0d0903;border:1px solid #ffb02e66;border-radius:99px;padding:8px 16px;cursor:pointer}
+.sembtn:hover{border-color:var(--gold);box-shadow:0 0 18px #ffb02e55}
+.year.done .sembtn{border-color:#3ddc8488}
 </style></head><body><div id="flash"></div>
 <canvas id="bg"></canvas><canvas id="burst"></canvas>
 <main>
@@ -217,7 +223,7 @@ footer{margin-top:90px;border-top:1px solid var(--line);padding-top:20px;display
    <div class="chips"><span class="chip">Offer locked</span><span class="chip">Specialisation depth</span><span class="chip">Embodied N.O.V.A begins</span></div>
    <div class="st">○ Planned</div></article>
  </div>
- <div class="target reveal"><b>TARGET: 20+ LPA</b><span>DSA + CGPA + explainable AI projects — N.O.V.A, A.U.R.A., Q.U.E.S.T. and V.I.C.T.O.R as proof of work.</span></div>
+ <div class="target reveal"><b>TARGET: 20+ LPA</b><span id="roadprog"></span><span>DSA + CGPA + explainable AI projects — N.O.V.A, A.U.R.A., Q.U.E.S.T. and V.I.C.T.O.R as proof of work.</span></div>
 </section>
 
 <section id="certificates">
@@ -257,6 +263,19 @@ function updateCoreLabel(){const p=data.proj[selected];if(!p)return;
   b.classList.toggle('active',on);b.setAttribute('aria-selected',on)});}
 function selectCore(id,withBurst=true){if(!data.proj[id])return;selected=id;updateCoreLabel();
  if(withBurst)startMorph()}
+function renderRoad(){
+ const done=data.roadDone||{};let count=0;
+ document.querySelectorAll('.years .year').forEach((card,i)=>{
+  const sem=i+1,isDone=!!done[sem];if(isDone)count++;
+  card.classList.toggle('done',isDone);
+  const st=card.querySelector('.st');
+  if(st){if(!st.dataset.orig)st.dataset.orig=st.textContent;
+   st.textContent=isDone?'✓ Completed':st.dataset.orig}
+  let btn=card.querySelector('.sembtn');
+  if(owner){if(!btn){btn=document.createElement('button');btn.className='sembtn';card.appendChild(btn)}
+   btn.dataset.semToggle=sem;btn.textContent=isDone?'↩ Mark Incomplete':'✓ Mark Complete'}
+  else if(btn)btn.remove()});
+ const rp=$('#roadprog');if(rp)rp.textContent=count+'/8 semesters complete · '}
 function render(){
  const me=data.me;
  if(lastName!==me.name){lastName=me.name;const parts=me.name.trim().split(/\s+/);const first=parts[0]||'',rest=parts.slice(1).join(' ');
@@ -284,7 +303,7 @@ function render(){
   <div class="body"><h3>${esc(c.title)}</h3><p>${esc(c.by)}</p>${verify?`<a class="verify" href="${esc(verify)}" target="_blank" rel="noopener">Verify credential →</a>`:''}
   ${editing?`<div><button class="btn" data-a="delc" data-id="${esc(id)}">Remove</button></div>`:''}</div></div>`}).join('')
   ||'<p style="color:var(--mut);position:relative">No certificates added yet.</p>';
- observeReveals();
+ observeReveals();renderRoad();
 }
 function panel(){const p=data.proj[open];if(!p)return;const[label]=statusOf(open,p);
  const f=(k,l)=>editing?`<input data-f="${k}" value="${esc(p[k]||'')}" placeholder="${l}" aria-label="${l}">`:'';
@@ -321,6 +340,12 @@ document.addEventListener('click',async e=>{
      say(error?'Create failed: '+error.message:'Account created. Now login.');return}
    const{error}=await sb.auth.signInWithPassword({email,password});
    if(error)say('Login failed: '+error.message);else{$('#loginbox').hidden=true;say('Welcome back, sir.')}return}
+ const semBtn=e.target.closest('[data-sem-toggle]');
+ if(semBtn&&owner){data.roadDone=data.roadDone||{};
+  const sem=semBtn.dataset.semToggle;
+  data.roadDone[sem]=!data.roadDone[sem];
+  if(data.roadDone[sem]){const r=semBtn.getBoundingClientRect();burst(r.left+r.width/2,r.top,90)}
+  save();renderRoad();return}
  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  if(a==='close')shut();
  if(a==='addc'&&$('#nc').value.trim()){data.proj[open].cps.push({t:$('#nc').value.trim(),done:false,brief:''});saveP();panel()}
