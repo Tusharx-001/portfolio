@@ -1,95 +1,142 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Tushar Yadav - Portfolio</title><meta name="claude:search" content="An animated student portfolio with AI projects, progress checkpoints and course certificates. The owner can edit projects and upload certificates.">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tushar Yadav - Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#eef1fc;--card:#fff;--ink:#151a3d;--mut:#5a6085;--acc:#3b46e8;--hot:#ffab2e;--ok:#0d8f6b;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1230;--card:#191f48;--ink:#eef0ff;--mut:#a9afd6;--acc:#8f98ff;--ok:#4fd6ac;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#0e1230;--card:#191f48;--ink:#eef0ff;--mut:#a9afd6;--acc:#8f98ff;--ok:#4fd6ac;color-scheme:dark}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif}
-main{max-width:980px;margin:auto;padding:20px}h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.1;margin:0 0 8px}
-h1{font-size:clamp(2.4rem,9vw,5rem)}h1 span{display:inline-block;animation:drop .7s both cubic-bezier(.2,1.6,.4,1)}h2{font-size:2rem;margin:48px 0 16px}
-header{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;min-height:300px}
-.orb{width:clamp(90px,24vw,220px);aspect-ratio:1;background:conic-gradient(var(--acc),var(--hot),var(--ok),var(--acc));animation:morph 7s ease-in-out infinite}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
-.card{background:var(--card);border-radius:18px;overflow:hidden;cursor:pointer;border:0;padding:0;text-align:left;color:inherit;font:inherit;transition:transform .25s}
-.card:hover{transform:translateY(-6px) rotate(-.6deg)}.body{padding:14px 16px}.body p{margin:0 0 10px;color:var(--mut)}
-.th{height:140px;background:#171c4a;display:flex;align-items:center;justify-content:center;gap:6px;position:relative;overflow:hidden}
-.th i{display:block;background:#9ca5ff;border-radius:9px}
+:root{--bg:#020814;--panel:#061426cc;--cyan:#38e1ff;--blue:#1e90ff;--hot:#ffb02e;--ok:#2effa8;--ink:#dff6ff;--mut:#8fb8d8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 600px at 80% -10%,#0a2a55,transparent),radial-gradient(800px 500px at 0 110%,#062a3a,transparent),var(--bg);color:var(--ink);font:18px/1.5 Rajdhani,system-ui,sans-serif;overflow-x:hidden}
+body:before{content:'';position:fixed;inset:0;background:linear-gradient(#38e1ff14 1px,transparent 1px),linear-gradient(90deg,#38e1ff14 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 80%);pointer-events:none}
+body:after{content:'';position:fixed;left:0;right:0;height:120px;top:-120px;background:linear-gradient(transparent,#38e1ff18,transparent);animation:scanline 7s linear infinite;pointer-events:none}
+@keyframes scanline{to{transform:translateY(120vh)}}
+main{max-width:1040px;margin:auto;padding:28px 20px 70px;position:relative}
+h1,h2,h3{font-family:Orbitron,sans-serif;letter-spacing:.04em;margin:0 0 10px}
+h1{font-size:clamp(2.2rem,8vw,4.6rem);text-shadow:0 0 24px #38e1ff88}
+h1 span{display:inline-block;animation:drop .7s both cubic-bezier(.2,1.6,.4,1)}
+@keyframes drop{from{opacity:0;transform:translateY(-46px) rotate(10deg)}}
+h2{font-size:1.7rem;margin:52px 0 18px;color:var(--cyan);text-transform:uppercase}
+h2:before{content:'▸ ';color:var(--hot)}
+header{display:grid;grid-template-columns:1fr auto;gap:30px;align-items:center;min-height:340px}
+.tag{color:var(--cyan);font-family:Orbitron;font-size:.8rem;letter-spacing:.35em;text-transform:uppercase}
+#about{color:var(--mut);font-size:1.2rem;max-width:560px}
+.reactor{width:clamp(170px,30vw,270px);aspect-ratio:1;position:relative}
+.reactor div{position:absolute;inset:0;border-radius:50%}
+.r1{border:3px solid #38e1ff66;border-top-color:var(--cyan);animation:spin 9s linear infinite;box-shadow:0 0 40px #38e1ff33,inset 0 0 40px #38e1ff22}
+.r2{inset:13%!important;border:2px dashed #38e1ff88;animation:spinr 14s linear infinite}
+.r3{inset:26%!important;border:8px solid #38e1ff2a;border-left-color:var(--cyan);border-right-color:var(--cyan);animation:spin 5s linear infinite}
+.core{inset:38%!important;background:radial-gradient(circle,#fff,#9beaff 35%,#38e1ff 60%,#0a4a77);box-shadow:0 0 60px #38e1ff,0 0 120px #38e1ff88;animation:pulse 2.2s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes spinr{to{transform:rotate(-360deg)}}
+@keyframes pulse{50%{transform:scale(1.1);filter:brightness(1.35)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.card{background:var(--panel);border:1px solid #38e1ff44;border-radius:14px;overflow:hidden;cursor:pointer;color:inherit;font:inherit;text-align:left;padding:0;position:relative;transition:.25s;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px))}
+.card:hover{transform:translateY(-6px);border-color:var(--cyan);box-shadow:0 12px 44px #38e1ff33}
+.body{padding:16px}.body p{color:var(--mut);margin:0 0 12px}
+.th{height:140px;background:#03101f;display:flex;align-items:center;justify-content:center;gap:6px;position:relative;overflow:hidden}
+.th:before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#38e1ff22,transparent 65%)}
+.th i{display:block;background:var(--cyan);border-radius:9px;box-shadow:0 0 14px #38e1ff}
 .wave i{width:9px;height:70px;animation:wave 1s ease-in-out infinite alternate}
 .notes{flex-direction:column}.notes i{width:60%;height:9px;transform-origin:left;animation:type 2.4s infinite}
 .rag i{width:16px;height:16px;animation:float 2s ease-in-out infinite alternate}
-.code{flex-direction:column}.code i{width:65%;height:8px;opacity:.45}.code:after{content:'';position:absolute;left:0;right:0;height:3px;background:var(--hot);animation:scan 2.2s ease-in-out infinite alternate}
-.bar{height:7px;background:#8884;border-radius:9px;overflow:hidden}.bar b{display:block;height:100%;background:var(--ok);animation:fill 1.2s both;transform-origin:left}
-.cert img,.cert .pdf{width:100%;height:150px;object-fit:cover;display:grid;place-items:center;background:#8882;font-size:40px}
-.cert{animation:flip .8s both}
-#ov{position:fixed;inset:0;background:#05071acc;display:none;padding:max(16px,env(safe-area-inset-top)) 12px 16px;overflow:auto;z-index:5}
-#pn{max-width:640px;margin:auto;background:var(--card);border-radius:20px;padding:20px}#pn .th{border-radius:12px;margin-bottom:14px}
-.btn{font:600 .95rem Figtree,sans-serif;background:var(--acc);color:var(--bg);border:0;border-radius:99px;padding:8px 16px;cursor:pointer;margin:4px 4px 4px 0}
-input,textarea{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid #8886;border-radius:9px;padding:8px;margin:4px 0}
-.cp{border-left:3px solid #8885;padding:4px 0 8px 12px;margin:10px 0}.cp.done{border-color:var(--ok)}.cp input[type=checkbox]{width:auto;margin-right:8px}
-:focus-visible{outline:3px solid var(--hot)}
-@keyframes drop{from{opacity:0;transform:translateY(-50px) rotate(12deg)}}
-@keyframes morph{0%,100%{border-radius:42% 58% 63% 37%/45% 40% 60% 55%}50%{border-radius:65% 35% 38% 62%/58% 63% 37% 42%;transform:rotate(180deg)}}
+.code{flex-direction:column}.code i{width:65%;height:8px;opacity:.5}
+.code:after{content:'';position:absolute;left:0;right:0;height:3px;background:var(--hot);box-shadow:0 0 16px var(--hot);animation:scan 2.2s ease-in-out infinite alternate}
 @keyframes wave{from{height:14px}}@keyframes type{0%{transform:scaleX(0)}60%,100%{transform:scaleX(1)}}
 @keyframes float{to{transform:translateY(-45px);background:var(--hot)}}@keyframes scan{from{top:8%}to{top:90%}}
-@keyframes fill{from{transform:scaleX(0)}}@keyframes flip{from{opacity:0;transform:perspective(600px) rotateY(70deg)}}
-@media(prefers-reduced-motion:reduce){*,*:after{animation:none!important;transition:none!important}}
+.bar{height:7px;background:#ffffff22;border-radius:9px;overflow:hidden}.bar b{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--ok));box-shadow:0 0 12px var(--ok)}
+.btn{font:700 1rem Rajdhani,sans-serif;background:#38e1ff1c;color:var(--cyan);border:1px solid var(--cyan);border-radius:8px;padding:8px 18px;cursor:pointer;margin:4px 6px 4px 0;letter-spacing:.06em;text-transform:uppercase}
+.btn:hover{background:var(--cyan);color:#02101f;box-shadow:0 0 22px #38e1ff88}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:#03101f;border:1px solid #38e1ff55;border-radius:8px;padding:9px;margin:5px 0}
+.cert img,.cert .pdf{width:100%;height:150px;object-fit:cover;display:grid;place-items:center;background:#03101f;font-size:42px}
+#ov{position:fixed;inset:0;background:#01050fd9;display:none;padding:18px 12px;overflow:auto;z-index:5;backdrop-filter:blur(4px)}
+#pn{max-width:660px;margin:auto;background:#061426;border:1px solid var(--cyan);border-radius:16px;padding:22px;box-shadow:0 0 60px #38e1ff44}
+.cp{border-left:3px solid #38e1ff44;padding:4px 0 10px 14px;margin:12px 0}.cp.done{border-color:var(--ok)}
+.cp input[type=checkbox]{width:auto;margin-right:8px;accent-color:var(--ok)}
+#st{color:var(--ok);min-height:1.4em}
+footer{color:var(--mut);margin-top:60px;border-top:1px solid #38e1ff33;padding-top:16px;font-family:Orbitron;font-size:.75rem;letter-spacing:.25em}
+@media(max-width:640px){header{grid-template-columns:1fr}.reactor{margin:auto}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><main>
-<header><div><h1 id="name"></h1><p id="about"></p><button class="btn" id="edit" hidden></button><div id="pf"></div><p id="st" role="status"></p></div><div class="orb" aria-hidden="true"></div></header>
+<header><div><div class="tag">System Online · Portfolio v2</div><h1 id="name"></h1><p id="about"></p>
+<button class="btn" id="edit" hidden></button><button class="btn" id="login">Owner Login</button>
+<div id="pf"></div><p id="st" role="status"></p></div>
+<div class="reactor" aria-hidden="true"><div class="r1"></div><div class="r2"></div><div class="r3"></div><div class="core"></div></div></header>
 <h2>Projects</h2><div class="grid" id="pg"></div><p id="addp"></p>
 <h2>Certificates</h2><div id="up"></div><div class="grid" id="cg"></div>
+<footer>TUSHAR YADAV · NOVA PROTOCOL · ALL SYSTEMS NOMINAL</footer>
 </main><div id="ov" role="dialog" aria-modal="true"><div id="pn"></div></div>
 <script>
-const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),copy=o=>JSON.parse(JSON.stringify(o));
+const SUPABASE_URL='https://gwkzpzdlguinwwkvyhtn.supabase.co',SUPABASE_ANON='sb_publishable_jMwaKkg27pRS5bvX7AzbtA_BxH0VrO1',OWNER_EMAIL='tushar.yadav.1607x@gmail.com';
+const sb=(SUPABASE_URL.startsWith('http')&&window.supabase)?supabase.createClient(SUPABASE_URL,SUPABASE_ANON):null;
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const P=(order,kind,title,desc,tech,when,cps)=>({order,kind,title,desc,tech,when,cps:cps.map(t=>({t,done:false,brief:''}))});
-let proj={nova:P(1,'wave','Nova, my AI agent','An agent built from the basics, running on an 8B model.','Python, Ollama, QLoRA','Jan 2027 to Summer 2028',['Phase A (Dec 2026): Python basics, file tools, argparse, logging','Phase B (Jan 2027): text assistant, command loop, JSON memory, file/app open, GitHub push','Phase C (Apr-Jul 2027): voice and local 8B brain','Phase D (Aug-Dec 2027): code-writing agent with tool loop','Phase E (Jan-May 2028): Gmail/WhatsApp, permissions, QLoRA fine-tuning','Phase F (Summer 2028): small GPT from scratch, validation with 10 users']),
+const DEFAULTS={me:{name:'Tushar Yadav',about:'BTech CSE student at LPU building AI projects - Nova, my self-learning AI agent, and more.'},
+proj:{nova:P(1,'wave','Nova, my AI agent','An agent built from the basics, running on an 8B model.','Python, Ollama, QLoRA','Dec 2026 to Summer 2028',['Phase A (Dec 2026): Python basics, file tools, argparse, logging','Phase B (Jan 2027): text assistant, command loop, JSON memory, file/app open, GitHub push','Phase C (Apr-Jul 2027): voice and local 8B brain','Phase D (Aug-Dec 2027): code-writing agent with tool loop','Phase E (Jan-May 2028): Gmail/WhatsApp, permissions, QLoRA fine-tuning','Phase F (Summer 2028): small GPT from scratch, validation with 10 users']),
 notes:P(2,'notes','Lecture video to notes','Turns a lecture video or audio into a transcript, summary, key points and revision notes.','Python, Whisper, Ollama/API','2nd year, after Nova Phase C',['Transcript with Whisper','Summary and key points','Revision notes']),
 rag:P(3,'rag','PDF Q&A assistant','Upload a PDF and ask questions answered from inside it.','Embeddings, vector search, LLM','Around Nova Phase E',['Read and split the PDF','Embeddings and vector search','Answers from the PDF']),
-review:P(4,'code','AI code reviewer','Finds bugs, explains why they happen and suggests a fix.','LLM, static analysis','After Nova Phase D',['Static analysis','Explain the bug','Suggest a fix'])};
-let certs={},me={name:'Tushar Yadav',about:'BTech CSE student at LPU building AI projects - Nova, my self-learning AI agent, and more.'},db,assets,owner=false,editing=false,open=null,lastName;
+review:P(4,'code','AI code reviewer','Finds bugs, explains why they happen and suggests a fix.','LLM, static analysis','After Nova Phase D',['Static analysis','Explain the bug','Suggest a fix'])},certs:{}};
+let data=JSON.parse(JSON.stringify(DEFAULTS)),owner=false,editing=false,open=null,lastName;
 const pct=p=>p.cps.length?Math.round(p.cps.filter(c=>c.done).length*100/p.cps.length):0;
 const thumb=k=>`<div class="th ${esc(k)}" aria-hidden="true">${[0,1,2,3,4,5,6].map(i=>`<i style="animation-delay:${i*.17}s"></i>`).join('')}</div>`;
 const say=t=>$('#st').textContent=t;
 function render(){
+ const me=data.me;
  if(lastName!==me.name){lastName=me.name;$('#name').innerHTML=[...me.name].map((c,i)=>`<span style="animation-delay:${i*.05}s">${c==' '?'&nbsp;':esc(c)}</span>`).join('')}
- $('#about').textContent=me.about;$('#edit').hidden=!owner;$('#edit').textContent=editing?'Done editing':'Edit portfolio';
+ $('#about').textContent=me.about;$('#edit').hidden=!owner;$('#edit').textContent=editing?'Done Editing':'Edit Portfolio';
+ $('#login').textContent=owner?'Logout':'Owner Login';
  $('#pf').innerHTML=editing?`<input data-me="name" value="${esc(me.name)}" aria-label="Name"><input data-me="about" value="${esc(me.about)}" aria-label="About">`:'';
- $('#pg').innerHTML=Object.entries(proj).filter(([,p])=>!p.hidden).sort((a,b)=>a[1].order-b[1].order).map(([id,p])=>`<button class="card" data-p="${esc(id)}">${thumb(p.kind)}<div class="body"><h3>${esc(p.title)}</h3><p>${esc(p.desc)}</p><div class="bar"><b style="width:${pct(p)}%"></b></div><small>${pct(p)}% done</small></div></button>`).join('');
- $('#addp').innerHTML=editing?'<button class="btn" data-a="newp">Add project</button>':'';
- $('#up').innerHTML=editing&&assets?'<input id="ct" placeholder="Course name"><input id="ci" placeholder="Issued by, and date"><input id="cf" type="file" accept="image/*,application/pdf" aria-label="Certificate file"><button class="btn" data-a="upload">Upload certificate</button>':'';
- $('#cg').innerHTML=Object.entries(certs).map(([id,c])=>{const u='/_blob/'+esc(c.asset);return `<div class="card cert"><a href="${u}" target="_blank">${c.pdf?'<div class="pdf">📄</div>':`<img src="${u}" alt="${esc(c.title)}">`}</a><div class="body"><h3>${esc(c.title)}</h3><p>${esc(c.by)}</p>${editing?`<button class="btn" data-a="delc" data-id="${esc(id)}">Remove</button>`:''}</div></div>`}).join('')||'<p>No certificates added yet.</p>';
+ $('#pg').innerHTML=Object.entries(data.proj).filter(([,p])=>!p.hidden).sort((a,b)=>a[1].order-b[1].order).map(([id,p])=>`<button class="card" data-p="${esc(id)}">${thumb(p.kind)}<div class="body"><h3>${esc(p.title)}</h3><p>${esc(p.desc)}</p><div class="bar"><b style="width:${pct(p)}%"></b></div><small>${pct(p)}% complete</small></div></button>`).join('');
+ $('#addp').innerHTML=editing?'<button class="btn" data-a="newp">+ Add Project</button>':'';
+ $('#up').innerHTML=editing?'<input id="ct" placeholder="Course name"><input id="ci" placeholder="Issued by, and date"><input id="cf" type="file" accept="image/*,application/pdf" aria-label="Certificate file"><button class="btn" data-a="upload">Upload Certificate</button>':'';
+ $('#cg').innerHTML=Object.entries(data.certs).map(([id,c])=>`<div class="card cert"><a href="${esc(c.url)}" target="_blank">${c.pdf?'<div class="pdf">📄</div>':`<img src="${esc(c.url)}" alt="${esc(c.title)}">`}</a><div class="body"><h3>${esc(c.title)}</h3><p>${esc(c.by)}</p>${editing?`<button class="btn" data-a="delc" data-id="${esc(id)}">Remove</button>`:''}</div></div>`).join('')||'<p style="color:var(--mut)">No certificates added yet.</p>';
 }
-function panel(){const p=proj[open];if(!p)return;const f=(k,l)=>editing?`<input data-f="${k}" value="${esc(p[k])}" placeholder="${l}" aria-label="${l}">`:'';
- $('#pn').innerHTML=`<button class="btn" data-a="close">Close</button>${thumb(p.kind)}<h2 style="margin:0">${esc(p.title)}</h2><p>${esc(p.desc)}<br><small>${esc(p.tech)}<br>${esc(p.when)}</small></p>${f('title','Title')}${f('desc','Description')}${f('tech','Tech')}${f('when','When')}<h3>Checkpoints (${pct(p)}%)</h3>`+
- p.cps.map((c,i)=>`<div class="cp ${c.done?'done':''}">${editing?`<label><input type="checkbox" data-done="${i}" ${c.done?'checked':''}>${esc(c.t)}</label><textarea data-brief="${i}" placeholder="How did you do it?">${esc(c.brief)}</textarea>`:`<b>${c.done?'✓ ':''}${esc(c.t)}</b><div>${esc(c.brief)}</div>`}</div>`).join('')+
- (editing?'<input id="nc" placeholder="New checkpoint"><button class="btn" data-a="addc">Add checkpoint</button><button class="btn" data-a="delp">Remove project</button>':'');}
-async function save(path,data){try{await db.doc(path).set(data)}catch(e){say('Could not save. Try again.')}}
-const saveP=()=>{save('projects/'+open,proj[open]);render()};
+function panel(){const p=data.proj[open];if(!p)return;const f=(k,l)=>editing?`<input data-f="${k}" value="${esc(p[k])}" placeholder="${l}" aria-label="${l}">`:'';
+ $('#pn').innerHTML=`<button class="btn" data-a="close">Close</button>${thumb(p.kind)}<h2 style="margin:12px 0 4px">${esc(p.title)}</h2><p>${esc(p.desc)}<br><small style="color:var(--mut)">${esc(p.tech)}<br>${esc(p.when)}</small></p>${f('title','Title')}${f('desc','Description')}${f('tech','Tech')}${f('when','When')}<h3>Checkpoints (${pct(p)}%)</h3>`+
+ p.cps.map((c,i)=>`<div class="cp ${c.done?'done':''}">${editing?`<label><input type="checkbox" data-done="${i}" ${c.done?'checked':''}>${esc(c.t)}</label><textarea data-brief="${i}" placeholder="How did you do it?">${esc(c.brief)}</textarea>`:`<b>${c.done?'✓ ':''}${esc(c.t)}</b><div style="color:var(--mut)">${esc(c.brief)}</div>`}</div>`).join('')+
+ (editing?'<input id="nc" placeholder="New checkpoint"><button class="btn" data-a="addc">Add Checkpoint</button><button class="btn" data-a="delp">Remove Project</button>':'');}
+async function save(){if(!sb||!owner)return;const{error}=await sb.from('portfolio_data').upsert({id:1,data,updated_at:new Date().toISOString()});say(error?'Save failed: '+error.message:'Saved ✓')}
+const saveP=()=>{save();render()};
 const show=()=>{panel();$('#ov').style.display='block'};
 function shut(){$('#ov').style.display='none';open=null;render()}
 document.addEventListener('click',async e=>{
  const card=e.target.closest('[data-p]');
- if(card){const r=card.getBoundingClientRect();open=card.dataset.p;show();
-  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)$('#pn').animate([{transform:`translate(${r.left+r.width/2-innerWidth/2}px,${r.top-40}px) scale(.3)`,opacity:0},{transform:'none',opacity:1}],{duration:500,easing:'cubic-bezier(.2,1.2,.3,1)'});return}
+ if(card){open=card.dataset.p;show();return}
  if(e.target.id==='ov')return shut();
  if(e.target.id==='edit'){editing=!editing;render();return}
+ if(e.target.id==='login'){
+   if(!sb)return say('Backend not connected yet.');
+   if(owner){await sb.auth.signOut();owner=false;editing=false;render();say('Logged out.');return}
+   const{error}=await sb.auth.signInWithOtp({email:OWNER_EMAIL,options:{emailRedirectTo:location.href}});
+   say(error?'Login failed: '+error.message:'Magic link sent to your email. Open it to login.');return}
  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  if(a==='close')shut();
- if(a==='addc'&&$('#nc').value.trim()){proj[open].cps.push({t:$('#nc').value.trim(),done:false,brief:''});saveP();panel()}
- if(a==='newp'){open='p'+Date.now();proj[open]=P(Date.now(),'rag','New project','Add a short description.','','',[]);saveP();show()}
+ if(a==='addc'&&$('#nc').value.trim()){data.proj[open].cps.push({t:$('#nc').value.trim(),done:false,brief:''});saveP();panel()}
+ if(a==='newp'){open='p'+Date.now();data.proj[open]=P(Date.now(),'rag','New project','Add a short description.','','',[]);saveP();show()}
  if((a==='delp'||a==='delc')&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove';return}
- if(a==='delp'){proj[open].hidden=true;saveP();shut()}
- if(a==='delc'){const id=b.dataset.id,c=certs[id];try{await db.doc('certs/'+id).delete();delete certs[id];await assets?.delete(c.asset)}catch(x){say('Could not remove it.')}render()}
- if(a==='upload'){const file=$('#cf').files[0],title=$('#ct').value.trim(),by=$('#ci').value;if(!file||!title)return say('Add a course name and a file.');
-  b.disabled=true;say('Uploading…');try{const up=await assets.upload(file),id='c'+Date.now(),c={title,by,asset:up.id,pdf:file.type==='application/pdf'};await db.doc('certs/'+id).set(c);certs[id]=c;say('Uploaded')}catch(x){say(x.message||'Upload failed')}render()}
+ if(a==='delp'){data.proj[open].hidden=true;saveP();shut()}
+ if(a==='delc'){const id=b.dataset.id,c=data.certs[id];if(c.path)await sb.storage.from('certificates').remove([c.path]);delete data.certs[id];saveP()}
+ if(a==='upload'){const file=$('#cf').files[0],title=$('#ct').value.trim(),by=$('#ci').value;
+   if(!file||!title)return say('Add a course name and a file.');
+   b.disabled=true;say('Uploading…');
+   const path=Date.now()+'-'+file.name.replace(/[^\w.\-]/g,'_');
+   const{error}=await sb.storage.from('certificates').upload(path,file);
+   if(error){say('Upload failed: '+error.message);render();return}
+   const url=sb.storage.from('certificates').getPublicUrl(path).data.publicUrl;
+   data.certs['c'+Date.now()]={title,by,url,path,pdf:file.type==='application/pdf'};
+   await save();say('Certificate uploaded ✓');render()}
 });
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
- if(d.me){me[d.me]=t.value;save('site/me',me);if(d.me==='about')$('#about').textContent=t.value;else $('#name').textContent=t.value;return}
- if(!open)return;const p=proj[open];
+ if(d.me){data.me[d.me]=t.value;save();render();return}
+ if(!open)return;const p=data.proj[open];
  if(d.f){p[d.f]=t.value;saveP()}
- if(d.done){p.cps[d.done].done=t.checked;saveP();panel()}
- if(d.brief){p.cps[d.brief].brief=t.value;saveP()}
+ if(d.done!==undefined&&d.done!==''){p.cps[d.done].done=t.checked;saveP();panel()}
+ if(d.brief!==undefined&&d.brief!==''){p.cps[d.brief].brief=t.value;saveP()}
 });
 addEventListener('keydown',e=>{if(e.key==='Escape'&&open)shut()});
 render();
+(async()=>{if(!sb)return;
+ const{data:row}=await sb.from('portfolio_data').select('data').eq('id',1).single();
+ if(row&&row.data&&row.data.me){data=row.data;lastName=null;render()}
+ const{data:{session}}=await sb.auth.getSession();
+ owner=!!session&&session.user.email===OWNER_EMAIL;render();
+ sb.auth.onAuthStateChange((_e,s)=>{owner=!!s&&s.user.email===OWNER_EMAIL;if(owner)say('Welcome back, sir. Edit mode unlocked.');render()});
+})();
 </script></body></html>
