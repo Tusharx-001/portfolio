@@ -198,8 +198,25 @@ const SUBS={
 'Phase C (Apr–Jul 2027): voice and local 8B brain':[['Voice input and output',0],['Ollama local brain',0],['SQLite memory',0],['Natural command understanding',0]],
 'Phase D (Aug–Dec 2027): code-writing agent with tool loop':[['Tool loop',0],['Read and edit code files',0],['Run tests and fix errors',0],['Approval before risky actions',0]],
 'Phase E (Jan–May 2028): Gmail/WhatsApp, permissions, QLoRA fine-tuning':[['Gmail access',0],['WhatsApp access',0],['Permissions system',0],['QLoRA fine-tuning',0]],
-'Phase F (Summer 2028): small GPT from scratch, validation with 10 users':[['Small GPT from scratch',0],['Packaging',0],['Validation with 10 users',0]]};
-function seedSubs(){for(const p of Object.values(data.proj))for(const c of (p.cps||[])){if(c.subs)continue;const k=Object.keys(SUBS).find(k=>k.slice(0,7)===String(c.t).slice(0,7)&&k.split(':')[1]===String(c.t).split(':')[1]);if(k)c.subs=SUBS[k].map(([t,d])=>({t,done:!!d}))}}
+'Phase F (Summer 2028): small GPT from scratch, validation with 10 users':[['Small GPT from scratch',0],['Packaging',0],['Validation with 10 users',0]],
+'Sem 2: Perception starts — audio capture and Whisper transcript':[['Audio capture',0],['Whisper setup',0],['Transcript output',0]],
+'Sem 3: Lecture notes — summary, key points and revision notes':[['Summary generation',0],['Key points extraction',0],['Revision notes format',0]],
+'Vision: read images and interfaces, write a structured spec for N.O.V.A':[['Image understanding',0],['Interface reading',0],['Structured spec output',0]],
+'Meeting recap — decisions and action items':[['Decision extraction',0],['Action items with owners',0],['Recap delivery',0]],
+'Handoff to N.O.V.A with per-agent evals':[['Handoff format',0],['Per-agent evals',0]],
+'Document ingestion — PDFs, notes and files':[['PDF reading',0],['Notes and files ingestion',0],['Chunking',0]],
+'Embeddings and vector search':[['Embeddings model',0],['Vector store',0],['Similarity search',0]],
+'RAG answers with sources':[['Retrieval pipeline',0],['Answer generation',0],['Source citations',0]],
+'Long-term memory shared with the agent team':[['Shared memory store',0],['Memory read/write for agents',0]],
+'Research and fact-checking with evidence':[['Web research',0],['Fact-checking',0],['Evidence report',0]],
+'Context supply to other agents with evals':[['Context handoff',0],['Retrieval evals',0]],
+'Sem 3 prototype: static analysis and lint checks':[['Static analysis',0],['Lint checks',0],['Report format',0]],
+'Explain bugs and test failures':[['Bug explanation',0],['Test failure analysis',0]],
+'Security and secrets check before anything leaves the machine':[['Secrets scanning',0],['Security checks',0],['Block unsafe output',0]],
+'Compare result screenshot with the reference image':[['Screenshot capture',0],['Visual comparison',0],['Difference report',0]],
+'Pass/fail report and fix loop with N.O.V.A':[['Pass/fail report',0],['Fix loop with N.O.V.A',0]],
+'Sem 4 full: quality gate for the whole agent team':[['Quality gate rules',0],['Team-wide integration',0],['Final verification',0]]};
+function seedSubs(){for(const p of Object.values(data.proj))for(const c of (p.cps||[])){if(c.subs)continue;const k=SUBS[c.t]?c.t:Object.keys(SUBS).find(k=>k.slice(0,7)===String(c.t).slice(0,7)&&k.split(':')[1]===String(c.t).split(':')[1]);if(k)c.subs=SUBS[k].map(([t,d])=>({t,done:!!d}))}}
 const cpDone=c=>c.subs&&c.subs.length?c.subs.every(x=>x.done):!!c.done;
 const pct=p=>{const u=(p.cps||[]).flatMap(c=>c.subs&&c.subs.length?c.subs:[c]);return u.length?Math.round(u.filter(x=>x.done).length*100/u.length):0};
 const statusOf=(id,p)=>pct(p)===100?['Completed','live']:(pct(p)>0||id==='nova')?['In Progress','live']:['Planned',''];
