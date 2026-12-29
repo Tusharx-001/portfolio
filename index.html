@@ -69,6 +69,11 @@ body.editing .chip{cursor:pointer}body.editing .chip:hover{border-color:var(--ac
 .tag{color:var(--acc);font-weight:700;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase}.muted{color:var(--mut)}
 .cp{border-left:3px solid var(--line);padding:4px 0 12px 16px;margin:12px 0}.cp.done{border-color:var(--ok)}
 .cp input[type=checkbox]{width:auto;margin-right:9px;accent-color:var(--acc)}
+.subs{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 2px}
+.sub{font-size:.8rem;font-weight:600;color:var(--mut);border:1px solid var(--line);background:#f4f6fa;padding:4px 11px;border-radius:99px;font-family:inherit}
+.sub.done{background:#e5f6f0;border-color:#9fd8c3;color:var(--ok)}
+.sub.done:before{content:'✓ ';font-weight:700}
+body.editing .sub{cursor:pointer}body.editing .sub:hover{border-color:var(--acc)}
 footer{margin-top:80px;border-top:1px solid var(--line);padding-top:22px;display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between;color:var(--mut);font-size:.9rem}
 .reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}.reveal.in{opacity:1;transform:none}
 @media(max-width:900px){.hero{grid-template-columns:1fr;padding-top:44px}nav .links{display:none}}
@@ -185,9 +190,18 @@ function applyRenames(){for(const[id,olds]of Object.entries(RENAMES)){const p=da
  if(!p.full)p.full=d.full;
  if(['nova','notes','rag','review'].includes(id)){p.full=d.full;p.desc=d.desc;p.tech=d.tech;p.when=d.when}
  const oldCps={notes:['Transcript with Whisper','Summary and key points','Revision notes'],rag:['Read and split the PDF','Embeddings and vector search','Answers from the PDF'],review:['Static analysis','Explain the bug','Suggest a fix']};
- if(oldCps[id]&&JSON.stringify((p.cps||[]).map(c=>c.t))===JSON.stringify(oldCps[id]))p.cps=JSON.parse(JSON.stringify(d.cps))}}
+ if(oldCps[id]&&JSON.stringify((p.cps||[]).map(c=>c.t))===JSON.stringify(oldCps[id]))p.cps=JSON.parse(JSON.stringify(d.cps))}seedSubs()}
 let data=JSON.parse(JSON.stringify(DEFAULTS)),owner=false,editing=false,open=null,lastName,selected='nova';
-const pct=p=>p.cps&&p.cps.length?Math.round(p.cps.filter(c=>c.done).length*100/p.cps.length):0;
+const SUBS={
+'Phase A (Dec 2026): Python basics, file tools, argparse, logging':[['Python basics',1],['File handling and JSON',1],['pathlib, os, subprocess',1],['argparse and logging',1],['files_tool.py PASS/FAIL runner',1]],
+'Phase B (Jan 2027): text assistant, command loop, JSON memory, file/app open, GitHub push':[['Nova setup: folder and venv',1],['JSON memory with data safety',1],['Command loop',1],['File/app opening',0],['GitHub push from Nova',0],['Logging and argparse settings',0]],
+'Phase C (Apr–Jul 2027): voice and local 8B brain':[['Voice input and output',0],['Ollama local brain',0],['SQLite memory',0],['Natural command understanding',0]],
+'Phase D (Aug–Dec 2027): code-writing agent with tool loop':[['Tool loop',0],['Read and edit code files',0],['Run tests and fix errors',0],['Approval before risky actions',0]],
+'Phase E (Jan–May 2028): Gmail/WhatsApp, permissions, QLoRA fine-tuning':[['Gmail access',0],['WhatsApp access',0],['Permissions system',0],['QLoRA fine-tuning',0]],
+'Phase F (Summer 2028): small GPT from scratch, validation with 10 users':[['Small GPT from scratch',0],['Packaging',0],['Validation with 10 users',0]]};
+function seedSubs(){for(const p of Object.values(data.proj))for(const c of (p.cps||[]))if(!c.subs&&SUBS[c.t])c.subs=SUBS[c.t].map(([t,d])=>({t,done:!!d}))}
+const cpDone=c=>c.subs&&c.subs.length?c.subs.every(x=>x.done):!!c.done;
+const pct=p=>{const u=(p.cps||[]).flatMap(c=>c.subs&&c.subs.length?c.subs:[c]);return u.length?Math.round(u.filter(x=>x.done).length*100/u.length):0};
 const statusOf=(id,p)=>pct(p)===100?['Completed','live']:(pct(p)>0||id==='nova')?['In Progress','live']:['Planned',''];
 const say=t=>$('#st').textContent=t;
 function renderRoad(){
@@ -245,7 +259,7 @@ function panel(){const p=data.proj[open];if(!p)return;const[label]=statusOf(open
  <p class="muted">${esc(p.desc)}<br><small>${esc(p.tech)}<br>${esc(p.when)}</small></p>
  ${f('title','Title')}${f('full','Full form')}${f('desc','Description')}${f('tech','Tech')}${f('when','When')}
  <h3 style="margin-top:18px">Checkpoints (${pct(p)}%)</h3>`+
- (p.cps||[]).map((c,i)=>`<div class="cp ${c.done?'done':''}">${editing?`<label><input type="checkbox" data-done="${i}" ${c.done?'checked':''}>${esc(c.t)}</label><textarea data-brief="${i}" placeholder="How did you do it?">${esc(c.brief)}</textarea>`:`<b>${c.done?'✓ ':''}${esc(c.t)}</b><div style="color:var(--mut)">${esc(c.brief)}</div>`}</div>`).join('')+
+ (p.cps||[]).map((c,i)=>`<div class="cp ${cpDone(c)?'done':''}"><b>${cpDone(c)?'✓ ':''}${esc(c.t)}</b>${c.subs&&c.subs.length?` <small style="color:var(--mut)">(${c.subs.filter(x=>x.done).length}/${c.subs.length})</small>`:''}<div class="subs">${(c.subs||[]).map((x,j)=>`<button type="button" class="sub ${x.done?'done':''}" data-sub="${i}:${j}" title="${editing?'Click to mark '+(x.done?'not done':'done'):''}">${esc(x.t)}</button>`).join('')}</div>${editing?`<input id="ns${i}" placeholder="New sub-part"><button class="btn" data-a="addsub" data-i="${i}">Add Sub-part</button><textarea data-brief="${i}" placeholder="How did you do it?">${esc(c.brief)}</textarea>`:`<div style="color:var(--mut)">${esc(c.brief)}</div>`}</div>`).join('')+
  (editing?'<input id="nc" placeholder="New checkpoint"><button class="btn" data-a="addc">Add Checkpoint</button><button class="btn" data-a="delp">Remove Project</button>':'');
 }
 async function save(){if(!sb||!owner)return;const{error}=await sb.from('portfolio_data').upsert({id:1,data,updated_at:new Date().toISOString()});say(error?'Save failed: '+error.message:'Saved ✓')}
@@ -269,6 +283,8 @@ document.addEventListener('click',async e=>{
      say(error?'Create failed: '+error.message:'Account created. Now login.');return}
    const{error}=await sb.auth.signInWithPassword({email,password});
    if(error)say('Login failed: '+error.message);else{$('#loginbox').hidden=true;say('Welcome back.')}return}
+ const subBtn=e.target.closest('[data-sub]');
+ if(subBtn&&owner&&editing&&open){const[i,j]=subBtn.dataset.sub.split(':').map(Number);const c=data.proj[open].cps[i];c.subs[j].done=!c.subs[j].done;c.done=cpDone(c);save();render();panel();return}
  const chipBtn=e.target.closest('[data-chip]');
  if(chipBtn&&owner&&editing){const[sem,idx]=chipBtn.dataset.chip.split(':').map(Number);
   data.roadTasks=data.roadTasks||{};
@@ -277,7 +293,8 @@ document.addEventListener('click',async e=>{
   data.roadTasks[sem]=[...arr];save();renderRoad();return}
  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  if(a==='close')shut();
- if(a==='addc'&&$('#nc').value.trim()){data.proj[open].cps.push({t:$('#nc').value.trim(),done:false,brief:''});saveP();panel()}
+ if(a==='addc'&&$('#nc').value.trim()){data.proj[open].cps.push({t:$('#nc').value.trim(),done:false,brief:'',subs:[]});saveP();panel()}
+ if(a==='addsub'){const inp=$('#ns'+b.dataset.i);if(inp&&inp.value.trim()){const c=data.proj[open].cps[+b.dataset.i];c.subs=c.subs||[];c.subs.push({t:inp.value.trim(),done:false});saveP();panel()}}
  if(a==='newp'){open='p'+Date.now();data.proj[open]=P(Date.now(),'rag','New project','','Add a short description.','','',[]);saveP();show()}
  if((a==='delp'||a==='delc')&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove';return}
  if(a==='delp'){data.proj[open].hidden=true;saveP();shut()}
