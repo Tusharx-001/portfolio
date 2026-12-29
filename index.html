@@ -199,7 +199,7 @@ const SUBS={
 'Phase D (Aug–Dec 2027): code-writing agent with tool loop':[['Tool loop',0],['Read and edit code files',0],['Run tests and fix errors',0],['Approval before risky actions',0]],
 'Phase E (Jan–May 2028): Gmail/WhatsApp, permissions, QLoRA fine-tuning':[['Gmail access',0],['WhatsApp access',0],['Permissions system',0],['QLoRA fine-tuning',0]],
 'Phase F (Summer 2028): small GPT from scratch, validation with 10 users':[['Small GPT from scratch',0],['Packaging',0],['Validation with 10 users',0]]};
-function seedSubs(){for(const p of Object.values(data.proj))for(const c of (p.cps||[]))if(!c.subs&&SUBS[c.t])c.subs=SUBS[c.t].map(([t,d])=>({t,done:!!d}))}
+function seedSubs(){for(const p of Object.values(data.proj))for(const c of (p.cps||[])){if(c.subs)continue;const k=Object.keys(SUBS).find(k=>k.slice(0,7)===String(c.t).slice(0,7)&&k.split(':')[1]===String(c.t).split(':')[1]);if(k)c.subs=SUBS[k].map(([t,d])=>({t,done:!!d}))}}
 const cpDone=c=>c.subs&&c.subs.length?c.subs.every(x=>x.done):!!c.done;
 const pct=p=>{const u=(p.cps||[]).flatMap(c=>c.subs&&c.subs.length?c.subs:[c]);return u.length?Math.round(u.filter(x=>x.done).length*100/u.length):0};
 const statusOf=(id,p)=>pct(p)===100?['Completed','live']:(pct(p)>0||id==='nova')?['In Progress','live']:['Planned',''];
